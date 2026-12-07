@@ -7,7 +7,8 @@ Test Paystack, Polar, Stripe, GitHub, or any other webhook in seconds—no signu
 **[Live Demo → hooklab-bice.vercel.app](https://hooklab-bice.vercel.app)** · [Report Bug](https://github.com/Lutherim/hooklab/issues) · [MIT License](./LICENSE)
 
 <!-- Tip: Save a screenshot of your dashboard as public/preview.png and uncomment the line below -->
-<!-- [./public/preview.png] -->
+
+[./public/preview.png]
 
 ---
 
