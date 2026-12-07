@@ -8,7 +8,8 @@ Test Paystack, Polar, Stripe, GitHub, or any other webhook in seconds—no signu
 
 <!-- Tip: Save a screenshot of your dashboard as public/preview.png and uncomment the line below -->
 
-[public/preview.png]
+<img width="1276" height="668" alt="2" src="https://github.com/user-attachments/assets/421ca867-702e-4a4a-9adf-c6fa3bcaac8d" />
+
 
 ---
 
