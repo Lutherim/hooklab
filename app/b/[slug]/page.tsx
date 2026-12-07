@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import Link from "next/link";
 
 type WebhookEvent = {
     id: number;
@@ -32,6 +33,19 @@ function formatBody(raw: string) {
         return JSON.stringify(JSON.parse(raw), null, 2);
     } catch {
         return raw;
+    }
+}
+
+function methodBadgeColor(method: string) {
+    switch (method.toUpperCase()) {
+        case "POST":
+            return "bg-cyan-500/20 text-cyan-300 border-cyan-400/30";
+        case "GET":
+            return "bg-emerald-500/20 text-emerald-300 border-emerald-400/30";
+        case "DELETE":
+            return "bg-rose-500/20 text-rose-300 border-rose-400/30";
+        default:
+            return "bg-amber-500/20 text-amber-300 border-amber-400/30";
     }
 }
 
@@ -176,14 +190,29 @@ export default function BinPage() {
     }
 
     return (
-        <main className="min-h-screen bg-zinc-950 text-zinc-100 p-6">
-            <div className="max-w-6xl mx-auto space-y-4">
-                <header className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
-                    <div>
-                        <h1 className="text-xl font-semibold">
-                            HookLab · /{slug}
-                        </h1>
-                        <p className="text-xs text-zinc-400 font-mono mt-1">
+        <main className="relative min-h-screen overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white p-5 sm:p-8">
+            {/* Soft background glow */}
+            <div className="pointer-events-none absolute -top-24 left-1/3 h-80 w-[34rem] rounded-full bg-indigo-500/20 blur-3xl" />
+            <div className="pointer-events-none absolute bottom-0 right-1/4 h-72 w-96 rounded-full bg-cyan-500/15 blur-3xl" />
+
+            <div className="relative z-10 max-w-6xl mx-auto space-y-5">
+                {/* Header */}
+                <header className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-white/[0.06] border border-white/15 backdrop-blur-md">
+                    <div className="space-y-1">
+                        <div className="flex items-center gap-3">
+                            <Link
+                                href="/"
+                                className="text-xs font-medium text-cyan-300 hover:text-cyan-200 transition"
+                            >
+                                ← Home
+                            </Link>
+                            <span className="text-white/20">|</span>
+                            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white">
+                                HookLab{" "}
+                                <span className="text-cyan-300">/{slug}</span>
+                            </h1>
+                        </div>
+                        <p className="text-xs text-slate-300 font-mono break-all">
                             {hookUrl}
                         </p>
                     </div>
@@ -194,34 +223,46 @@ export default function BinPage() {
                             placeholder="Free Gemini API Key (BYOK)"
                             value={apiKey}
                             onChange={(e) => updateApiKey(e.target.value)}
-                            className="px-3 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 w-52"
+                            className="px-3.5 py-2 text-xs rounded-xl bg-white/10 border border-white/20 text-white placeholder:text-slate-300 w-56 focus:outline-none focus:ring-2 focus:ring-cyan-400"
                         />
                         <button
                             onClick={copyUrl}
-                            className="px-3 py-1.5 text-sm rounded bg-zinc-800 hover:bg-zinc-700"
+                            className="px-3.5 py-2 text-sm rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-medium transition cursor-pointer"
                         >
                             {copied ? "Copied!" : "Copy URL"}
                         </button>
                         <button
                             onClick={sendSampleWebhook}
-                            className="px-3 py-1.5 text-sm rounded bg-blue-600 hover:bg-blue-500 font-medium"
+                            className="px-4 py-2 text-sm rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 hover:from-indigo-400 hover:via-violet-400 hover:to-cyan-400 text-white font-semibold shadow-lg shadow-indigo-500/25 transition cursor-pointer"
                         >
                             Send Test POST
                         </button>
                     </div>
                 </header>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <aside className="bg-zinc-900 border border-zinc-800 rounded-lg p-3 space-y-2 max-h-[75vh] overflow-y-auto">
-                        <div className="text-xs uppercase text-zinc-400 px-1">
-                            Incoming Webhooks ({events.length})
+                {/* Main Split View */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    {/* Left: Incoming list */}
+                    <aside className="bg-white/[0.06] border border-white/15 backdrop-blur-md rounded-2xl p-4 space-y-2.5 max-h-[75vh] overflow-y-auto">
+                        <div className="flex items-center justify-between px-1 pb-1">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                                Incoming Webhooks
+                            </span>
+                            <span className="px-2 py-0.5 text-xs font-mono rounded-full bg-white/10 text-cyan-200">
+                                {events.length}
+                            </span>
                         </div>
+
                         {events.length === 0 && (
-                            <p className="text-sm text-zinc-500 p-2">
-                                Waiting for webhooks... click Send Test POST
-                                above.
+                            <p className="text-sm text-slate-300 p-3 rounded-xl bg-slate-950/50 border border-white/10">
+                                Waiting for webhooks… click{" "}
+                                <strong className="text-white">
+                                    Send Test POST
+                                </strong>{" "}
+                                above to try it out.
                             </p>
                         )}
+
                         {events.map((ev) => (
                             <button
                                 key={ev.id}
@@ -232,21 +273,25 @@ export default function BinPage() {
                                     setExplanation("");
                                     setAiError("");
                                 }}
-                                className={`w-full text-left p-2.5 rounded border text-sm transition ${
+                                className={`w-full text-left p-3 rounded-xl border text-sm transition cursor-pointer ${
                                     ev.id === selectedId
-                                        ? "bg-zinc-800 border-blue-500"
-                                        : "bg-zinc-950 border-zinc-800 hover:border-zinc-700"
+                                        ? "bg-indigo-500/20 border-cyan-400/70 shadow-md shadow-indigo-500/10"
+                                        : "bg-slate-950/50 border-white/10 hover:bg-white/[0.07] hover:border-white/20"
                                 }`}
                             >
                                 <div className="flex items-center justify-between">
-                                    <span className="font-mono font-semibold text-blue-400">
+                                    <span
+                                        className={`px-2 py-0.5 text-xs font-mono font-semibold rounded-md border ${methodBadgeColor(
+                                            ev.method,
+                                        )}`}
+                                    >
                                         {ev.method}
                                     </span>
-                                    <span className="text-xs text-zinc-500">
+                                    <span className="text-xs font-mono text-slate-300">
                                         #{ev.id}
                                     </span>
                                 </div>
-                                <div className="text-xs text-zinc-400 mt-1">
+                                <div className="text-xs text-slate-300 mt-2">
                                     {new Date(
                                         ev.createdAt,
                                     ).toLocaleTimeString()}
@@ -255,34 +300,37 @@ export default function BinPage() {
                         ))}
                     </aside>
 
-                    <section className="md:col-span-2 bg-zinc-900 border border-zinc-800 rounded-lg p-4 space-y-4">
+                    {/* Right: Inspector + Replay + AI */}
+                    <section className="md:col-span-2 bg-white/[0.06] border border-white/15 backdrop-blur-md rounded-2xl p-5 space-y-5">
                         {!selected ? (
-                            <p className="text-sm text-zinc-500">
-                                Select a webhook to inspect.
+                            <p className="text-sm text-slate-300">
+                                Select a webhook on the left to inspect or
+                                replay it.
                             </p>
                         ) : (
                             <>
-                                <div className="flex flex-wrap gap-2 items-center">
+                                {/* Replay & AI Bar */}
+                                <div className="flex flex-wrap gap-2.5 items-center">
                                     <input
                                         type="url"
-                                        placeholder="Target URL to replay to (e.g. https://hooklab-bice.vercel.app/api/hook/test2)"
+                                        placeholder="Target URL (e.g. https://hooklab-bice.vercel.app/api/hook/test2)"
                                         value={targetUrl}
                                         onChange={(e) =>
                                             setTargetUrl(e.target.value)
                                         }
-                                        className="flex-1 min-w-[220px] px-3 py-2 text-sm rounded bg-zinc-950 border border-zinc-700"
+                                        className="flex-1 min-w-[220px] px-3.5 py-2.5 text-sm rounded-xl bg-slate-950/70 border border-white/20 text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400"
                                     />
                                     <button
                                         onClick={handleReplay}
                                         disabled={replaying || !targetUrl}
-                                        className="px-4 py-2 text-sm rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 font-medium"
+                                        className="px-4 py-2.5 text-sm rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-semibold shadow-md shadow-emerald-500/20 transition cursor-pointer"
                                     >
                                         {replaying ? "Replaying..." : "Replay"}
                                     </button>
                                     <button
                                         onClick={generateEdgeCases}
                                         disabled={aiLoading}
-                                        className="px-3 py-2 text-sm rounded bg-purple-600 hover:bg-purple-500 disabled:opacity-50 font-medium"
+                                        className="px-4 py-2.5 text-sm rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-500 hover:from-fuchsia-400 hover:to-violet-400 disabled:opacity-40 text-white font-semibold shadow-md shadow-violet-500/25 transition cursor-pointer"
                                     >
                                         {aiLoading
                                             ? "Thinking..."
@@ -291,15 +339,16 @@ export default function BinPage() {
                                 </div>
 
                                 {aiError && (
-                                    <p className="text-xs text-red-400 bg-red-950/40 border border-red-900 p-2.5 rounded">
+                                    <p className="text-sm text-rose-200 bg-rose-500/15 border border-rose-400/30 p-3 rounded-xl">
                                         {aiError}
                                     </p>
                                 )}
 
+                                {/* Replay Result */}
                                 {replayResult && (
-                                    <div className="p-3 rounded bg-zinc-950 border border-zinc-800 text-xs font-mono space-y-2">
-                                        <div className="flex items-center justify-between">
-                                            <div>
+                                    <div className="p-4 rounded-xl bg-slate-950/80 border border-white/15 text-xs font-mono space-y-2">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <div className="text-slate-200">
                                                 Status:{" "}
                                                 <span
                                                     className={
@@ -307,54 +356,58 @@ export default function BinPage() {
                                                             200 &&
                                                         replayResult.status <
                                                             300
-                                                            ? "text-emerald-400"
-                                                            : "text-red-400"
+                                                            ? "text-emerald-400 font-semibold"
+                                                            : "text-rose-400 font-semibold"
                                                     }
                                                 >
                                                     {replayResult.status ||
                                                         "ERROR"}
                                                 </span>{" "}
-                                                ({replayResult.durationMs}ms)
+                                                <span className="text-slate-400">
+                                                    ({replayResult.durationMs}
+                                                    ms)
+                                                </span>
                                             </div>
                                             {(replayResult.status === 0 ||
                                                 replayResult.status >= 400) && (
                                                 <button
                                                     onClick={explainFailure}
                                                     disabled={aiLoading}
-                                                    className="px-2.5 py-1 rounded bg-purple-600 hover:bg-purple-500 text-white font-sans"
+                                                    className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-fuchsia-500 to-violet-500 hover:from-fuchsia-400 hover:to-violet-400 text-white font-sans font-semibold cursor-pointer"
                                                 >
                                                     Explain Failure with AI
                                                 </button>
                                             )}
                                         </div>
-                                        <pre className="text-zinc-300 whitespace-pre-wrap break-all">
+                                        <pre className="text-slate-200 whitespace-pre-wrap break-all">
                                             {replayResult.error ||
                                                 replayResult.responseBody}
                                         </pre>
                                         {explanation && (
-                                            <div className="pt-2 border-t border-zinc-800 font-sans text-zinc-200 whitespace-pre-wrap">
+                                            <div className="pt-3 border-t border-white/10 font-sans text-sm text-slate-100 leading-relaxed whitespace-pre-wrap">
                                                 {explanation}
                                             </div>
                                         )}
                                     </div>
                                 )}
 
+                                {/* AI Edge Cases */}
                                 {edgeCases.length > 0 && (
-                                    <div className="space-y-2">
-                                        <h2 className="text-xs uppercase text-purple-400">
+                                    <div className="space-y-2.5">
+                                        <h2 className="text-xs font-semibold uppercase tracking-wider text-fuchsia-300">
                                             AI-Generated Edge Cases
                                         </h2>
-                                        <div className="grid grid-cols-1 gap-2">
+                                        <div className="grid grid-cols-1 gap-2.5">
                                             {edgeCases.map((c, i) => (
                                                 <div
                                                     key={i}
-                                                    className="p-3 rounded bg-zinc-950 border border-purple-900/60 flex items-center justify-between gap-3"
+                                                    className="p-3.5 rounded-xl bg-slate-950/70 border border-fuchsia-400/30 flex items-center justify-between gap-3"
                                                 >
-                                                    <div className="text-xs space-y-0.5">
-                                                        <div className="font-semibold text-zinc-100">
+                                                    <div className="space-y-0.5">
+                                                        <div className="text-sm font-semibold text-white">
                                                             {c.title}
                                                         </div>
-                                                        <div className="text-zinc-400">
+                                                        <div className="text-xs text-slate-300">
                                                             {c.reason}
                                                         </div>
                                                     </div>
@@ -365,7 +418,7 @@ export default function BinPage() {
                                                                 "hooklab-ai-edge",
                                                             )
                                                         }
-                                                        className="px-3 py-1.5 text-xs rounded bg-purple-600 hover:bg-purple-500 shrink-0"
+                                                        className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-gradient-to-r from-fuchsia-500 to-violet-500 hover:from-fuchsia-400 hover:to-violet-400 text-white shrink-0 cursor-pointer"
                                                     >
                                                         Fire Test
                                                     </button>
@@ -375,20 +428,22 @@ export default function BinPage() {
                                     </div>
                                 )}
 
+                                {/* Body */}
                                 <div>
-                                    <h2 className="text-xs uppercase text-zinc-400 mb-1">
-                                        Body
+                                    <h2 className="text-xs font-semibold uppercase tracking-wider text-cyan-300 mb-2">
+                                        Payload Body
                                     </h2>
-                                    <pre className="p-3 rounded bg-zinc-950 border border-zinc-800 text-xs font-mono overflow-x-auto">
+                                    <pre className="p-4 rounded-xl bg-slate-950/80 border border-white/15 text-xs sm:text-sm font-mono text-cyan-100 overflow-x-auto leading-relaxed">
                                         {formatBody(selected.body)}
                                     </pre>
                                 </div>
 
+                                {/* Headers */}
                                 <div>
-                                    <h2 className="text-xs uppercase text-zinc-400 mb-1">
+                                    <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
                                         Headers
                                     </h2>
-                                    <pre className="p-3 rounded bg-zinc-950 border border-zinc-800 text-xs font-mono overflow-x-auto max-h-48">
+                                    <pre className="p-4 rounded-xl bg-slate-950/80 border border-white/15 text-xs font-mono text-slate-200 overflow-x-auto max-h-56 leading-relaxed">
                                         {JSON.stringify(
                                             selected.headers,
                                             null,
