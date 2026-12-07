@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 
@@ -49,7 +49,7 @@ function methodBadgeColor(method: string) {
     }
 }
 
-export default function BinPage() {
+function BinContent() {
     const params = useParams<{ slug: string }>();
     const slug = params.slug;
 
@@ -457,5 +457,18 @@ export default function BinPage() {
                 </div>
             </div>
         </main>
+    );
+}
+export default function BinPage() {
+    return (
+        <Suspense
+            fallback={
+                <div className="min-h-screen bg-slate-950 text-slate-300 flex items-center justify-center">
+                    Loading webhook bin...
+                </div>
+            }
+        >
+            <BinContent />
+        </Suspense>
     );
 }
